@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: pension-whatsapp-bot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    # The database is reseeded on boot. The seed is deterministic, so the same
+    # demo members, member numbers and ID numbers come back every time.
+    startCommand: python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: WHATSAPP_TOKEN
+        sync: false          # set in the Render dashboard, never in this file
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true  # Render creates one; copy it into the Meta console
+      - key: DEMO_PHONE
+        sync: false          # your own WhatsApp number, for the first demo member
+      - key: SCHEME_NAME
+        value: Personal Pension Scheme
+      - key: SUPPORT_LINE
+        value: your scheme administrator
+      - key: CURRENCY
+        value: KES
+      - key: DB_PATH
+        value: /tmp/pension.db
+      - key: STATEMENT_DIR
+        value: /tmp/statements
+      - key: DEV_ECHO_OTP
+        value: "false"
